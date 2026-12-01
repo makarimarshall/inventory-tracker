@@ -1,7 +1,7 @@
 """Track bookstore stock from a batch of ADD, REMOVE, and SEARCH lines.
 
 Run from the project's top folder:
-    python3 starter/inventory.py
+    python3 analysis/inventory.py
 """
 
 import json

@@ -1,118 +1,69 @@
-# Programming Fundamentals Project: Inventory Tracker
+# Bookstore Inventory Tracker
 
-**Replace this README before submitting your final project with:**
+A Python command-line inventory tracker that helps Maya, a used-bookstore owner, track copies, find titles, and identify low stock.
 
-- **Title and one-line summary:** what you built and for whom.
-- **Business scenario:** your stakeholder, their problem, and why it
-  matters.
-- **What it does:** what your script does with the transaction file.
-- **Findings:** what your real run showed, such as how many lines were
-  skipped and why, and which items are low on stock.
-- **Key decisions:** your class attributes and why, your main assumption,
-  and your search approach with its Big-O.
-- **How to run it:** the exact command.
-- **Reflection:** 2-3 bullets on what you learned and what you'd improve,
-  linking to `analysis/REFLECTION.md`.
+## Business Scenario
 
-Write it for an employer who has never seen this assignment.
+Maya currently tracks inventory in a notebook. She needs reliable copy counts, quick title searches, genre information for shelving, and warnings before books run out.
 
----
+## What It Does
 
-## Setup
+- Reads ADD, REMOVE, and SEARCH transactions from a text file.
+- Validates commands, field counts, titles, genres, and quantities.
+- Rejects invalid transactions with a line number and specific reason.
+- Prevents removals from making inventory negative.
+- Prints the final inventory and a separate low-stock list.
+- Exports book records to inventory.json.
 
-### 1. Start in a new folder
+## Findings
 
-Work in a folder that is **not** inside an existing git repo. Check with:
+The supplied 430-line batch produced:
 
-```bash
-git status
-```
+| Result | Count |
+| --- | ---: |
+| Processed lines | 410 |
+| Skipped lines | 20 |
+| Book titles tracked | 25 |
+| Total copies | 1,649 |
 
-You want to see `fatal: not a git repository`. If you see a branch name
-instead, `cd` somewhere else first, such as a new `marcy-projects` folder.
+War and Peace finished with zero copies and was the only title at or below the assumed low-stock threshold of five copies.
 
-### 2. Use the template, not Fork
+Skipped lines included invalid quantities, unsupported commands, incorrect field counts, empty titles, unknown books, and removals exceeding available stock.
 
-On this repo's GitHub page, click **"Use this template" → "Create a new
-repository."** Don't click **Fork**: a fork stays linked to Marcy's repo,
-and this project is yours. Name it something like `inventory-tracker` and
-keep it **public**.
+These results describe the supplied sample batch.
 
-### 3. Clone your new repo
+## Key Decisions
 
-From **your** new repo's page (not the template), copy the HTTPS URL from
-the green **Code** button:
+Each Book object stores a title, quantity, and genre. These attributes support Maya's requests for title searches, copy counts, and shelving information.
 
-```bash
-git clone <the URL you copied>
-cd <your-repo-name>
-```
+Book methods add copies, remove copies, and check low stock. Removal checks happen before the quantity changes.
 
-### 4. Check `.gitignore`
+The inventory uses normalized titles as dictionary keys. Surrounding spaces and capitalization differences do not create separate entries. Different editions sharing a title are currently combined.
 
-Your repo already has a `.gitignore`. Confirm it has these lines, or create
-the file with them if it's missing:
+Dictionary lookup takes O(1) average-case time with respect to the number of titles. A linear search takes O(n). Title normalization also takes time proportional to the search text's length.
 
-```
-.DS_Store
-.vscode/
-__pycache__/
-*.pyc
-.venv/
-venv/
-```
+Low stock means five or fewer copies. This assumption should be confirmed with Maya.
 
-- `.DS_Store`: Mac folder files that have nothing to do with your project.
-- `.vscode/`: your personal VS Code settings.
-- `__pycache__/` and `*.pyc`: files Python generates when it runs your
-  code.
-- `.venv/` and `venv/`: a Python virtual environment, if you make one to
-  install pandas for Above & Beyond.
+## How to Run
 
-Don't ignore `inventory.json`. It's your script's output, and it's part of
-your project.
+Requires Python 3 and uses only the standard library.
 
-### 5. Put your name on the LICENSE
-
-`LICENSE` is the MIT License, which lets others reuse your code with
-credit. Open it and replace `[YOUR NAME]` with your name, then commit:
+From the repository's top folder:
 
 ```bash
-git add LICENSE
-git commit -m "add my name to LICENSE"
+python3 analysis/inventory.py
 ```
 
-## The project
+Input: data/bookstore_transactions.txt
 
-- Pick your stakeholder in `PROJECT_OVERVIEW.md` **and delete the other 3 data
-  files in `data/`**.
-- Open `CHECKLIST_RUBRIC.md`. The MVP checklist at the top is the
-  minimum to pass (it's also in the LMS), then Above & Beyond, then a
-  day-by-day plan, and the rubric at the bottom.
-- Write your code in `starter/inventory.py` and your reflection in
-  `starter/REFLECTION.md`.
-- Run your script from the repo's **top folder**, not from inside
-  `starter/`, or Python won't find `data/`:
+Output: inventory.json, written in the current working directory.
 
-  ```bash
-  python3 starter/inventory.py
-  ```
+Each run rebuilds the inventory from the transaction file; it does not load the previous JSON output.
 
-- Commit as you go, not all at the end.
+## Reflection
 
-## Before you submit
+- Separating file reading, validation, transaction processing, and reporting makes each function's responsibility clearer.
+- Rejecting invalid transactions before changing stock protects inventory counts.
+- Future improvements could include configurable stock thresholds and separate tracking for book editions.
 
-Your final repo is for employers, not for school. Before your final push:
-
-- **Delete `CHECKLIST_RUBRIC.md` and `PROJECT_OVERVIEW.md`.** They're school-facing and stay in the LMS.
-- **Delete every Instructions (delete before your final push) block and
-  every `_TODO_` in `starter/REFLECTION.md`.** Keep the headings and your
-  answers.
-- **Rename the `starter` folder to `analysis`:**
-
-  ```bash
-  git mv starter analysis
-  ```
-
-  Then run it with `python3 analysis/inventory.py`.
-- Replace this README with your own, using the sections at the top.
+See the [full reflection](analysis/REFLECTION.md) for assumptions, edge cases, scope, complexity, and AI verification.
