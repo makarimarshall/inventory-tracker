@@ -1,0 +1,152 @@
+[
+  {
+    "title": "Pride and Prejudice",
+    "quantity": 59,
+    "genre": "Romance",
+    "low_stock": false
+  },
+  {
+    "title": "Frankenstein",
+    "quantity": 60,
+    "genre": "Gothic",
+    "low_stock": false
+  },
+  {
+    "title": "Dracula",
+    "quantity": 52,
+    "genre": "Gothic",
+    "low_stock": false
+  },
+  {
+    "title": "Moby-Dick",
+    "quantity": 87,
+    "genre": "Adventure",
+    "low_stock": false
+  },
+  {
+    "title": "The Time Machine",
+    "quantity": 88,
+    "genre": "Science Fiction",
+    "low_stock": false
+  },
+  {
+    "title": "Alice's Adventures in Wonderland",
+    "quantity": 78,
+    "genre": "Fantasy",
+    "low_stock": false
+  },
+  {
+    "title": "A Tale of Two Cities",
+    "quantity": 75,
+    "genre": "Classic",
+    "low_stock": false
+  },
+  {
+    "title": "Little Women",
+    "quantity": 19,
+    "genre": "Classic",
+    "low_stock": false
+  },
+  {
+    "title": "The Adventures of Sherlock Holmes",
+    "quantity": 140,
+    "genre": "Mystery",
+    "low_stock": false
+  },
+  {
+    "title": "War and Peace",
+    "quantity": 0,
+    "genre": "Classic",
+    "low_stock": true
+  },
+  {
+    "title": "The Odyssey",
+    "quantity": 101,
+    "genre": "Classic",
+    "low_stock": false
+  },
+  {
+    "title": "Great Expectations",
+    "quantity": 35,
+    "genre": "Classic",
+    "low_stock": false
+  },
+  {
+    "title": "Jane Eyre",
+    "quantity": 73,
+    "genre": "Romance",
+    "low_stock": false
+  },
+  {
+    "title": "The War of the Worlds",
+    "quantity": 94,
+    "genre": "Science Fiction",
+    "low_stock": false
+  },
+  {
+    "title": "Wuthering Heights",
+    "quantity": 97,
+    "genre": "Gothic",
+    "low_stock": false
+  },
+  {
+    "title": "Anna Karenina",
+    "quantity": 121,
+    "genre": "Classic",
+    "low_stock": false
+  },
+  {
+    "title": "The Picture of Dorian Gray",
+    "quantity": 19,
+    "genre": "Gothic",
+    "low_stock": false
+  },
+  {
+    "title": "Treasure Island",
+    "quantity": 56,
+    "genre": "Adventure",
+    "low_stock": false
+  },
+  {
+    "title": "Emma",
+    "quantity": 45,
+    "genre": "Romance",
+    "low_stock": false
+  },
+  {
+    "title": "The Adventures of Tom Sawyer",
+    "quantity": 53,
+    "genre": "Adventure",
+    "low_stock": false
+  },
+  {
+    "title": "Middlemarch",
+    "quantity": 60,
+    "genre": "Classic",
+    "low_stock": false
+  },
+  {
+    "title": "Dubliners",
+    "quantity": 61,
+    "genre": "Classic",
+    "low_stock": false
+  },
+  {
+    "title": "The Turn of the Screw",
+    "quantity": 81,
+    "genre": "Gothic",
+    "low_stock": false
+  },
+  {
+    "title": "Twenty Thousand Leagues Under the Sea",
+    "quantity": 12,
+    "genre": "Science Fiction",
+    "low_stock": false
+  },
+  {
+    "title": "Heart of Darkness",
+    "quantity": 83,
+    "genre": "Classic",
+    "low_stock": false
+  }
+]

@@ -1,92 +1,199 @@
-"""
-Command-line inventory tracker -- you choose the scenario.
+"""Track bookstore stock from a batch of ADD, REMOVE, and SEARCH lines.
 
-See ../PROJECT_OVERVIEW.md to pick your stakeholder and data file. Design your own
-class for one inventory item, based on what *your* stakeholder needs.
-There's no single right set of attributes, and that's on purpose.
-
-Run it from your repo's top folder (not from inside this folder):
+Run from the project's top folder:
     python3 starter/inventory.py
-Before your final push you'll rename this folder to analysis/.
 """
+
 import json
 
 
-class YourInventoryItem:
-    """
-    TODO: rename this class to something that fits your scenario, and
-    write a real docstring. What does one of these represent? At minimum
-    you'll need a name and a quantity. Add what your stakeholder asked
-    for, not more and not less.
-    """
+class Book:
+    """Store a book's title, copy count, and shelving genre."""
 
-    def __init__(self):
-        # TODO: add your own parameters (self, plus each attribute you're
-        # tracking) and store each one as self.whatever = whatever.
-        pass
+    def __init__(self, title, quantity, genre):
+        """Create a book with its title, quantity, and genre."""
+        self.title = title
+        self.quantity = quantity
+        self.genre = genre
 
     def is_low_stock(self):
-        """TODO: write your own docstring."""
-        # TODO: return True or False. Your stakeholder didn't say what
-        # "low" means, so decide, and write down the assumption in
-        # REFLECTION.md's "Assumptions" section.
-        pass
+        """Return whether five or fewer copies remain."""
+        return self.quantity <= 5
+
+    def add_copies(self, quantity):
+        """Add a positive integer quantity to this book's stock."""
+        if quantity <= 0:
+            raise ValueError("quantity must be greater than zero")
+        self.quantity += quantity
+
+    def remove_copies(self, quantity):
+        """Remove copies, rejecting invalid amounts before changing stock."""
+        if quantity <= 0:
+            raise ValueError("quantity must be greater than zero")
+        if quantity > self.quantity:
+            raise ValueError(
+                f"cannot remove {quantity}; only {self.quantity} available"
+            )
+        self.quantity -= quantity
 
 
 def read_batch_file(filepath):
-    """
-    Read the batch file at `filepath` and return a list of its lines
-    (strings), unchanged. Deciding whether a line is usable happens in
-    validate_line(), not here. Use this docstring as the model for the
-    ones you write below: what the function does, what it takes, and what
-    it returns.
-    """
-    # TODO: implement
-    pass
+    """Read a file and return its lines unchanged for later validation."""
+    with open(filepath, "r", encoding="utf-8") as batch_file:
+        return batch_file.readlines()
 
 
 def validate_line(line):
-    """TODO: write your own docstring. What makes an ADD, REMOVE, or
-    SEARCH line valid? What do you return for a valid line, and what for
-    an invalid one?"""
-    # TODO: implement. One choice worth making on purpose: a quantity can
-    # be present but not a number ("five"). Wrap int(quantity) in a
-    # try/except ValueError. That asks Python "did this work?" instead
-    # of trying to predict every way it could fail.
-    pass
+    """Return parsed transaction fields, or raise ValueError with a reason."""
+    if not line.strip():
+        raise ValueError("blank line")
 
+    fields = [field.strip() for field in line.strip().split(",")]
+    command = fields[0].upper()
 
-def process_transactions(lines):
-    """TODO: write your own docstring."""
-    # TODO: implement. Loop over the lines, apply each valid one to your
-    # collection of items, and print a specific message for each line
-    # you skip. Return the collection at the end. The full inventory
-    # printout is print_summary's job, not this function's.
-    pass
+    expected_fields = {"ADD": 4, "REMOVE": 3, "SEARCH": 2}
+
+    if command not in expected_fields:
+        raise ValueError(f"unknown command: {fields[0]!r}")
+
+    if len(fields) != expected_fields[command]:
+        raise ValueError(
+            f"{command} needs {expected_fields[command]} fields; "
+            f"received {len(fields)}"
+        )
+
+    title = fields[1]
+    if not title:
+        raise ValueError("book title is empty")
+
+    if command == "SEARCH":
+        return command, title, None, None
+
+    try:
+        quantity = int(fields[2])
+    except ValueError:
+        raise ValueError(
+            f"quantity must be an integer; received {fields[2]!r}"
+        ) from None
+
+    if quantity <= 0:
+        raise ValueError("quantity must be greater than zero")
+
+    genre = fields[3] if command == "ADD" else None
+
+    if command == "ADD" and not genre:
+        raise ValueError("genre is empty")
+
+    return command, title, quantity, genre
 
 
 def find_item(items, name):
-    """TODO: write your own docstring."""
-    # TODO: implement
-    pass
+    """Find a book by its trimmed, case-insensitive title, or return None."""
+    return items.get(name.strip().casefold())
+
+
+def process_transactions(lines):
+    """Apply valid lines and return books indexed by normalized title."""
+    items = {}
+    processed = 0
+    skipped = 0
+
+    for line_number, line in enumerate(lines, start=1):
+        try:
+            command, title, quantity, genre = validate_line(line)
+            book = find_item(items, title)
+
+            if command == "ADD":
+                if book is None:
+                    key = title.casefold()
+                    items[key] = Book(title, quantity, genre)
+                else:
+                    if book.genre.casefold() != genre.casefold():
+                        raise ValueError(
+                            f"genre conflicts with existing genre "
+                            f"{book.genre!r}"
+                        )
+                    book.add_copies(quantity)
+
+            elif command == "REMOVE":
+                if book is None:
+                    raise ValueError(
+                        f"cannot remove unknown book: {title!r}"
+                    )
+                book.remove_copies(quantity)
+
+            elif command == "SEARCH":
+                if book is None:
+                    print(f"SEARCH: {title} | not found")
+                else:
+                    print(
+                        f"SEARCH: {book.title} | "
+                        f"{book.quantity} copies | {book.genre}"
+                    )
+
+            processed += 1
+
+        except ValueError as error:
+            skipped += 1
+            print(f"SKIP line {line_number}: {error}")
+
+    print("\nTRANSACTION TOTALS")
+    print(f"Lines read: {len(lines)}")
+    print(f"Processed: {processed}")
+    print(f"Skipped: {skipped}")
+
+    return items
 
 
 def export_to_json(items, filepath="inventory.json"):
-    """TODO: write your own docstring. json.dump can't write your objects
-    directly, so turn each one into a dict first."""
-    # TODO: implement
-    pass
+    """Write book records to a JSON list and return the exported count."""
+    records = []
+
+    for book in items.values():
+        records.append(
+            {
+                "title": book.title,
+                "quantity": book.quantity,
+                "genre": book.genre,
+                "low_stock": book.is_low_stock(),
+            }
+        )
+
+    with open(filepath, "w", encoding="utf-8") as output_file:
+        json.dump(records, output_file, indent=2, ensure_ascii=False)
+
+    return len(records)
 
 
 def print_summary(items):
-    """TODO: write your own docstring."""
-    # TODO: implement. This one only prints, so it doesn't need to return
-    # anything.
-    pass
+    """Print every book, total copies, and a separate low-stock list."""
+    print("\nBOOKSTORE INVENTORY")
+
+    total_copies = 0
+    for book in items.values():
+        print(
+            f"{book.title} | {book.quantity} copies | {book.genre}"
+        )
+        total_copies += book.quantity
+
+    print(f"\nTitles tracked: {len(items)}")
+    print(f"Total copies: {total_copies}")
+
+    print("\nLOW STOCK: FIVE OR FEWER COPIES")
+    low_stock_count = 0
+
+    for book in items.values():
+        if book.is_low_stock():
+            print(f"{book.title} | {book.quantity} copies")
+            low_stock_count += 1
+
+    if low_stock_count == 0:
+        print("No books are currently low on stock.")
 
 
-# TODO: point this at the data file for the scenario you chose.
-lines = read_batch_file("data/____________.txt")
-items = process_transactions(lines)
-print_summary(items)
-export_to_json(items)
+if __name__ == "__main__":
+    lines = read_batch_file("data/bookstore_transactions.txt")
+    items = process_transactions(lines)
+    print_summary(items)
+    exported_count = export_to_json(items)
+    print(f"\nExported {exported_count} books to inventory.json")
